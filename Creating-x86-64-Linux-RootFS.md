@@ -43,3 +43,6 @@ To use the rootfs with FEX's ELFLoader you pass in `-R ${ROOTFS}` to it. This wi
 are in the rootfs prior to the host.
 
 **The rootfs is required for execution on an AArch64 host**
+
+## Additional steps for running under WSL
+You will need to either softlink or copy `/etc/hosts` and `/etc/resolv.conf` to the rootfs because those tend to change when running under WSL
