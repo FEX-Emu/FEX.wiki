@@ -44,5 +44,8 @@ are in the rootfs prior to the host.
 
 **The rootfs is required for execution on an AArch64 host**
 
-## Additional steps for running under WSL
+## Additional steps
+### Running under WSL
 You will need to either softlink or copy `/etc/hosts` and `/etc/resolv.conf` to the rootfs because those tend to change when running under WSL
+### Ubuntu rootfs bad ld link
+Ubuntu has a link at `/lib64/x86_64-linux-gnu/ld-2.30.so` that is an absolute path link to `/lib/x86_64-linux-gnu/ld-2.30.so`. This link needs to be changed to a relative link to the `ld-2.30.so` link in the same /lib64 directory
