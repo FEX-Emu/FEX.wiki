@@ -10,6 +10,8 @@ The easiest way to get started is to just download a prebuilt x86-64 rootfs from
 Using `chroot` you can then enter the rootfs and install applications that you desire for testing purposes
 
 ## Overwriting libstdc++
+**This step is now unnecessary, but if you want to remove a bit of x87 from your emulated life then you still do this.**
+
 libstdc++ uses `long double` types for its hash table implementation. Sadly this causes gcc and clang to emit x87 code which is a right pain to
 emulate. Switching this usage over to double results in much cleaner execution for any application using unordered_map or unordered_set
 
