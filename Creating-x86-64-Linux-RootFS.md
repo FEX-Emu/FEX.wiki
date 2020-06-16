@@ -51,3 +51,10 @@ are in the rootfs prior to the host.
 You will need to either softlink or copy `/etc/hosts` and `/etc/resolv.conf` to the rootfs because those tend to change when running under WSL
 ### Ubuntu rootfs bad ld link
 Ubuntu has a link at `/lib64/x86_64-linux-gnu/ld-2.30.so` that is an absolute path link to `/lib/x86_64-linux-gnu/ld-2.30.so`. This link needs to be changed to a relative link to the `ld-2.30.so` link in the same /lib64 directory
+
+### Ubuntu packages to install
+`apt-get install pulseaudio libgles1 libgles2 libglx-mesa0 libgl1-mesa-dri libgl1-mesa-glx mesa-utils mesa-utils-extra`
+
+Games for testing
+
+`apt-get install xmoto rrootage supertuxkart teeworlds`
