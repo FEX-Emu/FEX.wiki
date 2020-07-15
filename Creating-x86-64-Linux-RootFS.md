@@ -58,3 +58,42 @@ Ubuntu has a link at `/lib64/x86_64-linux-gnu/ld-2.30.so` that is an absolute pa
 Games for testing
 
 `apt-get install xmoto rrootage supertuxkart teeworlds`
+
+## Chroot in to x86-64 rootfs on ARM64 host
+Sometimes you might find that you want to change something in the x86-64 rootfs, but don't want to do it on an x86-64 device then proceed to copy it over to the ARM device.
+
+### Prereqs
+* Ensure your host ARM64 kernel has the binfmt_misc functionality compiled in to it
+  * If you just `ls /proc/sys/fs/binfmt_misc` and it returns files then you have it compiled in
+* Make sure you have qemu-user-static installed on the host
+  *  `sudo apt-get install qemu-user-static`
+  * FEX isn't yet viable for this job, although it should be possible soon
+
+Once you have met the prerequisite steps, you can just chroot in to the folder
+* `sudo chroot ubuntu_rootfs qemu-x86_64-static /bin/bash`
+
+This will let you run apt and install some packages. It'll throw some errors but they aren't exactly fatal and should continue along
+
+### Additional tmpfs folders
+Depending on what you're doing in the chroot, you may need or want some tmpfs folders that applications are expecting
+
+```
+sudo mount -t proc /proc ${ROOTFS}/proc/
+sudo mount --rbind --make-rslave /sys ${ROOTFS}/sys/
+sudo mount --rbind --make-rslave /dev ${ROOTFS}/dev/
+```
+
+You may or may not need another `/dev/pts` location as as well
+
+```
+sudo mount --rbind --make-rslave /dev/pts ${ROOTFS}/dev/pts/
+```
+
+Then of course, make sure to unmount these partitions when you're done
+
+```
+sudo umount ${ROOTFS}/proc/
+sudo umount -R ${ROOTFS}/sys/
+sudo umount -R ${ROOTFS}/dev/
+sudo umount -R ${ROOTFS}/dev/pts/
+```
