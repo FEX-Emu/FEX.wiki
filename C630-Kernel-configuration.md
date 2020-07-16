@@ -32,3 +32,10 @@ Rebooting should have it automatically select it in the grub menu, confirm with 
 ```
 make -j$(nproc) && make modules_install -j$(nproc) && make dtbs_install -j$(nproc) && make install -j$(nproc)
 ```
+
+# Building perf tool
+
+```
+cd tools/perf
+make -j$(nproc)
+```
