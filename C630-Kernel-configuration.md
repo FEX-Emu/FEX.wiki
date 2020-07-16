@@ -1,3 +1,8 @@
+# Prereq linux kernel build requirements
+```
+sudo apt-get install build-essential bison flex gawk openssl
+```
+
 # Kernel to clone
 ## Latest 5.8-rc5-inline-encryption
 ```
