@@ -9,7 +9,7 @@ Configuration to use is
 
 `make c630_defconfig -j$(nproc)`
 
-## OLD 5.7.0-rc5
+## OLD 5.7.0-rc5 - Skip if you're using 5.8-rc5 from above
 ```
 git clone https://github.com/andersson/kernel -b wip/c630-5.7 c630_linux
 cd c630_linux
