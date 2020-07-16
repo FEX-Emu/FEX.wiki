@@ -68,6 +68,8 @@ Sometimes you might find that you want to change something in the x86-64 rootfs,
 * Make sure you have qemu-user-static installed on the host
   *  `sudo apt-get install qemu-user-static`
   * FEX isn't yet viable for this job, although it should be possible soon
+* Copy host qemu-user-static in to the guest
+  * `cp /usr/bin/qemu-x86_64-static ${ROOTFS}/usr/bin/`
 
 Once you have met the prerequisite steps, you can just chroot in to the folder
 * `sudo chroot ubuntu_rootfs qemu-x86_64-static /bin/bash`
