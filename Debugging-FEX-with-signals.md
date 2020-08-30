@@ -18,7 +18,7 @@ FEX uses signals in quite a few ways that may cause debugging to be a bit of a p
 # Debugging FEX
 First thing you'll want to do is enable building FEX with JITSymbols. `-DENABLE_JITSYMBOLS=True` added to cmake.
 
-This will give you some symbols when running under GDB for the JIT symbols.
+This will give you some symbols when capturing FEX with `perf top`
 
 Next is when debugging FEX under GDB is to ignore the signals that FEX will be generating.
 With gdb this is as follows
