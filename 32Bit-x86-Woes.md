@@ -81,6 +81,7 @@ Depending on architecture, this may or may not return a 64bit stack offset.
 
 Users of this helper may or may not expect a 64bit pointer.
 From the 29 users of this helper in the kernel this may be easy enough to resolve.
+
 **Possible Fixes**
 - Enforce that this may return a stack that is in 64bit space
   - Might cause headaches for kernel developers that are expecting compat ioctls to only ever have 32bit pointers
