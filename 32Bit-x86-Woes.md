@@ -108,6 +108,7 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
 - We probably need to pass a compat flag through somewhere?
   - x86-64 `current_thread_info()->status |= TS_COMPAT;`
   - AArch64 `set_thread_flag(TIF_32BIT)`
+  - Setting these flags outside of the 32bit trampoline handling will cause issues with interrupting syscalls
 
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is mostly just a hassle of of having to parse the 32bit memory structures for the msghdr and then then the cmsghdr.
