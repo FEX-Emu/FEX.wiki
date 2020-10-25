@@ -1,0 +1,107 @@
+# Syscall problems #
+We are always running as a 64bit process. Either x86-64 or AArch64 at the moment.
+A large number of syscalls require struct rewriting. This is entirely expected and is something we have to just deal with.
+This is mostly a manual process of defining the 32bit structure layout and remapping the host's structure in to the 32bit x86 structure.
+
+## Syscalls with problems ##
+We don't yet have the full 32bit x86 syscall range covered, but here are some problematic syscalls that have been encountered so far.
+
+## mmap and mmap2 - 90/192 ##
+32bit mmap must return pointers in the lower 32bit memory space.
+We can get around this by having an allocator that does placement of pointers with mmap manually.
+One of the issues with this approach is that the kernel has more knowledge about the memory arrangement, so if any ioctl allocates memory behind our back it'll desync our allocator.
+Means that our allocator must always be allowed to fail and try and allocate forward until it has either wrapped around or found a location.
+We will always end up with holes in our bitmap because ioctls will have consumed space.
+
+### Possible Fixes ###
+- MAP_32BIT
+  - Doesn't exist on AArch64
+  - Only allows allocation in the range of [0x4000'0000, 0x8000'0000) (1GB) instead of the full lower 32bits
+  - Not a real solution
+- New Flag: MAP_FULL_32BIT
+  - Make it available on AArch64 and x86-64 (For compatibility testing)
+  - Allow it to map the full 32bit memory space
+  - Should be fine to allow 64bit address and 64bit pgoff to allow mmap2 behaviour
+- Do userspace bitmap allocator
+  - Puts the burden on FEX to use MAP_FIXED_NOREPLACE for anything that hasn't set MAP_FIXED or MAP_FIXED_NOREPLACE
+  - We don't have the full VMA view so it must always be pessimistic about failures and keep trying on failure
+  - Will always gave higher overhead
+  - HUGETLB is an annoyance to reimplement
+
+## mremap - 163 ##
+Allows userspace to remap an allocation from an old size to a new size, with the possibility to move to a new address.
+MREMAP_FIXED allows the application to remap the address to a new fixed location. This isn't a problem.
+MREMAP_MAYMOVE allows the kernel to select a new memory region on resize if the previous VM location wouldn't fit. This is a problem.
+
+On move the kernel may end up moving a VM range to the 64bit range, which would break things
+
+### Possible fixes ###
+- With support from the previous userspace bitmap allocator
+  - This would allow us to find a new memory region to remap the location to
+  - Performance concern since we fall down the same pessimistic path that mmap needs to hit
+- New flag: MREMAP_FULL_32BIT
+  - Just like the mmap new flag, limit mremap to the full lower 32bits
+  - Would leave the burden of support to the kernel since it has the full VMA view
+
+## shmat - 397 ##
+Allows userspace to attach a SHM region to an address of the process.
+If the passed in address is nullptr then the kernel is allowed to choose the address to map the region.
+This can end up mapping the region to 64bit space, which will obviously break things
+Using the address of null is preferred by docs as the portable utilization.
+
+### Possible fixes ###
+- With support from the previous userspace bitmap allocator
+  - Will allow us to find a new memory region
+  - Same performance concerns
+  - shmat behaves like MAP_FIXED_NOREPLACE, will return EINVAL if the memory region is already mapped (Unless SHM_REMAP specified)
+- New Flag: SHM_FULL_32BIT
+  - Just like the mmap flag, limits the shmat behaviour to 32bits
+
+## ioctl - 54 ###
+### Possible fixes ###
+- Userspace ioctl structure parsing
+  - Prone to failure
+  - Requires userspace to constantly be tracking upstream support of ioctls
+  - Ioctls allocating any sort of memory will likely break and can't be worked around
+  - Any ioctls changing will be difficult to track (doesn't happen often but it does)
+  - Will always be a subset of the full kernel ioctl support
+  - Not a good solution
+- Implement new compat_ioctl syscall
+  - Allows us to call the 32bit ioctl syscall from 64bit userspace
+  - Proven to work locally with some hiccups
+  - Tracks the regular compat_ioctl support in the kernel so it'll always be up to date
+  - Requires CONFIG_COMPAT in the kernel to be supported
+
+### Possible Problems ###
+Some ioctls use `compat_alloc_user_space` to allocate temporary data on to the stack.
+Depending on architecture, this may or may not return a 64bit stack offset.
+- On x86-64 it returns a 32bit truncated stack pointer
+- On AArch64 it returns the full 64bit stack pointer
+
+Users of this helper may or may not expect a 64bit pointer.
+From the 29 users of this helper in the kernel this may be easy enough to resolve.
+**Possible Fixes**
+- Enforce that this may return a stack that is in 64bit space
+  - Might cause headaches for kernel developers that are expecting compat ioctls to only ever have 32bit pointers
+  - From the low amount of users it may still be fine?
+  - sound drivers, socket drivers, usb drivers, 
+- Allocate host stack in 32bit space
+  - This works around the issue by the host stack living in 32bit space
+  - Major problem is that now we have two stacks living in 32bit space PER THREAD.
+  - We don't want to take up more of the limited 32bit address space than we have to
+    - Per-thread VMA regions for stack would be a viable solution, needs support in kernel
+    - New mmap flag MAP_THREAD_VMA?
+    - Something like this might already exist in the form of the kernel vmacache?
+    - Each (emulator) thread's stack lives at the same VM location, and special care to be taken to not try and pass that region to another thread
+    - Set up a mirror to another region so if we absolutely need to pull that threads data from another thread, Index + offset in to the mirrored backing buffer, which is mapped for the full process VMA.
+    - We don't want to remove CLONE_VM from clone, since that will cause significantly more problems
+  - 32bit already runs out of memory space, doubling the number of stacks means that each thread's initial memory usage is literally double.
+
+## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
+This is mostly just a hassle of of having to parse the 32bit memory structures for the msghdr and then then the cmsghdr.
+This is just prone to failure
+
+### Possible fixes ###
+- Parse this ourselves
+- Implement new compat syscalls for each
+  - Ensure they are available on Aarch64
