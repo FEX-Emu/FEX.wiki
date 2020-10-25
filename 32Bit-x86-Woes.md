@@ -73,7 +73,7 @@ Using the address of null is preferred by docs as the portable utilization.
   - Requires CONFIG_COMPAT in the kernel to be supported
 
 ### Possible Problems ###
-Some ioctls use `compat_alloc_user_space` to allocate temporary data on to the stack.
+**Some ioctls use `compat_alloc_user_space` to allocate temporary data on to the stack.**
 Depending on architecture, this may or may not return a 64bit stack offset.
 - On x86-64 it returns a 32bit truncated stack pointer
 - On AArch64 it returns the full 64bit stack pointer
@@ -96,6 +96,15 @@ From the 29 users of this helper in the kernel this may be easy enough to resolv
     - Set up a mirror to another region so if we absolutely need to pull that threads data from another thread, Index + offset in to the mirrored backing buffer, which is mapped for the full process VMA.
     - We don't want to remove CLONE_VM from clone, since that will cause significantly more problems
   - 32bit already runs out of memory space, doubling the number of stacks means that each thread's initial memory usage is literally double.
+
+**Some ioctls check the current operating mode of the process to change behaviour**
+ioctl's can check the task struct to see if the task is a 32bit or 64bit task.
+This will change behaviour since anything operating under FEX will end up being a 64bit task.
+Current workaround is that every ioctl32 is modifying that task flag before and after the internal ioctl call.
+- Is the ioctl is interrupted, this would stick the system in to a weird state?
+- We probably need to pass a compat flag through somewhere?
+  - x86-64 `current_thread_info()->status |= TS_COMPAT;`
+  - AArch64 `set_thread_flag(TIF_32BIT)`
 
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is mostly just a hassle of of having to parse the 32bit memory structures for the msghdr and then then the cmsghdr.
