@@ -74,6 +74,7 @@ Using the address of null is preferred by docs as the portable utilization.
 
 ### Possible Problems ###
 **Some ioctls use `compat_alloc_user_space` to allocate temporary data on to the stack.**
+
 Depending on architecture, this may or may not return a 64bit stack offset.
 - On x86-64 it returns a 32bit truncated stack pointer
 - On AArch64 it returns the full 64bit stack pointer
@@ -98,6 +99,7 @@ From the 29 users of this helper in the kernel this may be easy enough to resolv
   - 32bit already runs out of memory space, doubling the number of stacks means that each thread's initial memory usage is literally double.
 
 **Some ioctls check the current operating mode of the process to change behaviour**
+
 ioctl's can check the task struct to see if the task is a 32bit or 64bit task.
 This will change behaviour since anything operating under FEX will end up being a 64bit task.
 Current workaround is that every ioctl32 is modifying that task flag before and after the internal ioctl call.
