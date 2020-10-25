@@ -99,7 +99,7 @@ From the 29 users of this helper in the kernel this may be easy enough to resolv
 
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is mostly just a hassle of of having to parse the 32bit memory structures for the msghdr and then then the cmsghdr.
-This is just prone to failure
+This is just easy to break.
 
 ### Possible fixes ###
 - Parse this ourselves
