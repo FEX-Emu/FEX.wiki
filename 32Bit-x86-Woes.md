@@ -24,7 +24,7 @@ We will always end up with holes in our bitmap because ioctls will have consumed
   - Should be fine to allow 64bit address and 64bit pgoff to allow mmap2 behaviour
 - New syscall: mmap_range - **Ideal solution**
   - Instead of a single address, pass in a lower bound and upper bound address
-  - EINVAL if one of the addresses live outside of viable range? Or silently clamp?
+  - ERANGE if one of the addresses live outside of viable range? Or silently clamp?
   - MAP_FIXED{_NOREPLACE} ignores upper range argument, places at lower?
   - Bit more code work to punch it through everywhere
 - Do userspace bitmap allocator
