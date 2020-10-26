@@ -107,6 +107,10 @@ From the 29 users of this helper in the kernel this may be easy enough to resolv
     - Set up a mirror to another region so if we absolutely need to pull that threads data from another thread, Index + offset in to the mirrored backing buffer, which is mapped for the full process VMA.
     - We don't want to remove CLONE_VM from clone, since that will cause significantly more problems
   - 32bit already runs out of memory space, doubling the number of stacks means that each thread's initial memory usage is literally double.
+- Allocate a couple pages to do a stack pivot before each 32bit ioctl
+  - As long as these don't ever try and allocate a large amount of data then a couple of pages per thread isn't terrible
+  - Just means every 32bit ioctl will need some number of pages allocated for the chance of a pivot.
+  - 65k per thread? Might be fine, haven't tested
 
 **Some ioctls check the current operating mode of the process to change behaviour**
 
