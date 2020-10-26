@@ -22,6 +22,11 @@ We will always end up with holes in our bitmap because ioctls will have consumed
   - Make it available on AArch64 and x86-64 (For compatibility testing)
   - Allow it to map the full 32bit memory space
   - Should be fine to allow 64bit address and 64bit pgoff to allow mmap2 behaviour
+- New syscall: mmap_range
+  - Instead of a single address, pass in a lower bound and upper bound address
+  - EINVAL if one of the addresses live outside of viable range? Or silently clamp?
+  - MAP_FIXED{_NOREPLACE} ignores upper range argument, places at lower?
+  - Bit more code work to punch it through everywhere
 - Do userspace bitmap allocator
   - Puts the burden on FEX to use MAP_FIXED_NOREPLACE for anything that hasn't set MAP_FIXED or MAP_FIXED_NOREPLACE
   - We don't have the full VMA view so it must always be pessimistic about failures and keep trying on failure
@@ -42,6 +47,8 @@ On move the kernel may end up moving a VM range to the 64bit range, which would 
 - New flag: MREMAP_FULL_32BIT
   - Just like the mmap new flag, limit mremap to the full lower 32bits
   - Would leave the burden of support to the kernel since it has the full VMA view
+- New syscall: mremap_range
+  - Just like the mmap new syscall, provide a address range that is viable
 
 ## shmat - 397 ##
 Allows userspace to attach a SHM region to an address of the process.
@@ -56,6 +63,8 @@ Using the address of null is preferred by docs as the portable utilization.
   - shmat behaves like MAP_FIXED_NOREPLACE, will return EINVAL if the memory region is already mapped (Unless SHM_REMAP specified)
 - New Flag: SHM_FULL_32BIT
   - Just like the mmap flag, limits the shmat behaviour to 32bits
+- New Syscall: shmat_range
+  - Just like mmap_range, limits to address range provided
 
 ## ioctl - 54 ###
 ### Possible fixes ###
