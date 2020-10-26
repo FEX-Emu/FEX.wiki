@@ -22,7 +22,7 @@ We will always end up with holes in our bitmap because ioctls will have consumed
   - Make it available on AArch64 and x86-64 (For compatibility testing)
   - Allow it to map the full 32bit memory space
   - Should be fine to allow 64bit address and 64bit pgoff to allow mmap2 behaviour
-- New syscall: mmap_range
+- New syscall: mmap_range - *Ideal solution*
   - Instead of a single address, pass in a lower bound and upper bound address
   - EINVAL if one of the addresses live outside of viable range? Or silently clamp?
   - MAP_FIXED{_NOREPLACE} ignores upper range argument, places at lower?
