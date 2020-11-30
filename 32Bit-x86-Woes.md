@@ -38,6 +38,8 @@ Allows userspace to remap an allocation from an old size to a new size, with the
 MREMAP_FIXED allows the application to remap the address to a new fixed location. This isn't a problem.
 MREMAP_MAYMOVE allows the kernel to select a new memory region on resize if the previous VM location wouldn't fit. This is a problem.
 
+Specifically MREMAP_FIXED means that we will have to attempt scanning the memory region with mmap first, then once we found a valid location. Do an mremap on that location with MREMAP_FIXED. This can be a race condition.
+
 On move the kernel may end up moving a VM range to the 64bit range, which would break things
 
 ### Possible fixes ###
@@ -47,6 +49,9 @@ On move the kernel may end up moving a VM range to the 64bit range, which would 
 - New flag: MREMAP_FULL_32BIT
   - Just like the mmap new flag, limit mremap to the full lower 32bits
   - Would leave the burden of support to the kernel since it has the full VMA view
+- New flag: MREMAP_FIXED_NOREPLACE
+  - Just like mmap's MAP_FIXED_NOREPLACE but for mremap
+  - Makes the bitmap allocator path less of a race condition to implement.
 - New syscall: mremap_range
   - Just like the mmap new syscall, provide a address range that is viable
 
