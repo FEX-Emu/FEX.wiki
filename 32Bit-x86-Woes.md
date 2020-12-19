@@ -133,7 +133,8 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
   - AArch64 `set_thread_flag(TIF_32BIT)`
   - Setting these flags outside of the 32bit trampoline handling will cause issues with interrupting syscalls
 
-** Any ioctl that allocates memory needs to be aware that if it is in a compat ioctl that it is only allocated in 32bit space*
+**Any ioctl that allocates memory needs to be aware that if it is in a compat ioctl that it is only allocated in 32bit space**
+
 - This should theoretically already be available for x32 ABI but might be partially broken
 - FEX will work around it by stealing all of the 64bit VMA space, so nothing can allocate in the high bits
 - Would be nicer to enforce that compat_ioctl memory allocations must be in the lower 32bits
