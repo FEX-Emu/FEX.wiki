@@ -85,6 +85,11 @@ Using the address of null is preferred by docs as the portable utilization.
   - Proven to work locally with some hiccups
   - Tracks the regular compat_ioctl support in the kernel so it'll always be up to date
   - Requires CONFIG_COMPAT in the kernel to be supported
+  - Might hit problems if the ioctl checks the process type instead of where the entry was from.
+- Expose compat_ioctl to symbols for modules to use
+  - Allows FEX to load a kernel module for 32bit support
+  - Exposes the compat_ioctl syscall interface through the module through a 64bit ioctl interface
+  - Might hit problems if the ioctl checks the process type instead of where the entry was from.
 
 ### Possible Problems ###
 **Some ioctls use `compat_alloc_user_space` to allocate temporary data on to the stack.**
