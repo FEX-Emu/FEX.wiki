@@ -140,6 +140,13 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
 - Would be nicer to enforce that compat_ioctl memory allocations must be in the lower 32bits
    - Hard to guarantee.
 
+**Struct packing is and will have problems between architectures**
+- Very specifically u64 has 4byte alignment on x86 while it will have 8 byte alignment on aarch64 (and aarch32 compat?)
+  - I believe something that crosses the 64byte boundary has different alignment requirements as well?
+- Haven't encountered any ioctls yet that cause an issue
+  - Once discovered, either work with upstream and project to identify a path to move forward making it compatible
+  - Or if it is an application that shouldn't be running on ARM anyway, put in an application profile claiming its ioctls are broken
+  - Only solution is ioctl translation layer at that point otherwise, if it is an application we care about.
 
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is mostly just a hassle of of having to parse the 32bit memory structures for the msghdr and then then the cmsghdr.
