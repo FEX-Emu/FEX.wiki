@@ -23,9 +23,7 @@ This will give you some symbols when capturing FEX with `perf top`
 Next is when debugging FEX under GDB is to ignore the signals that FEX will be generating.
 With gdb this is as follows
 ```
-handle SIGBUS noprint
-handle SIGILL noprint
-handle SIG63 noprint
+handle SIGBUS SIGILL SIG63 noprint
 ```
 
 If you're debugging under lldb then the syntax is a bit more hurtful and you must first run the application before passing these.
