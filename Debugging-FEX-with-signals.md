@@ -28,9 +28,7 @@ handle SIGBUS SIGILL SIG63 noprint
 
 If you're debugging under lldb then the syntax is a bit more hurtful and you must first run the application before passing these.
 ```
-pro hand -p true -s false -n false SIGBUS
-pro hand -p true -s false -n false SIGILL
-pro hand -p true -s false -n false SIGRTMAX-1
+pro hand -s no -n no SIGBUS SIGILL SIGRTMAX-1
 ```
 
 At this point it becomes the typical problem of debugging JIT based applications, which is painful and usually involves throwing `printf` everywhere
