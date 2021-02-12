@@ -153,6 +153,9 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
 This is mostly just a hassle of of having to parse the 32bit memory structures for the msghdr and then then the cmsghdr.
 This is just easy to break.
 
+## Getdents family ##
+Behaviour changes between 32bit and 64bit and can't be directly emulated.
+
 ### Possible fixes ###
 - Parse this ourselves
 - Implement new compat syscalls for each
