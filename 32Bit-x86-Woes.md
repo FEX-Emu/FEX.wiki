@@ -156,6 +156,12 @@ This is just easy to break.
 ## Getdents family ##
 Behaviour changes between 32bit and 64bit and can't be directly emulated.
 
+## Robust list/futex family ##
+Zero access to the 32bit robust list without a syscall API.
+Mixture of host and guest robust futexes result in pain.
+Can't emulate due to the robustness of the feature
+
+
 ### Possible fixes ###
 - Parse this ourselves
 - Implement new compat syscalls for each
