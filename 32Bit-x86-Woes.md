@@ -149,7 +149,10 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
   - Or if it is an application that shouldn't be running on ARM anyway, put in an application profile claiming its ioctls are broken
   - Only solution is ioctl translation layer at that point otherwise, if it is an application we care about.
 
-**
+**Allocating upper 64-bits of VA space means stack growing no longer works**
+
+Host application has stolen all the memory. It can no longer grow the host application's VA space.
+
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is easy to break.
 It is also prone to breaking.
@@ -162,9 +165,6 @@ This potential footgun on the application facing side turns in to an even larger
 Behaviour changes between 32bit and 64bit and can't be directly emulated.
 Recreate whatever hashing algorithm that the kernel uses for the 32-bit side, pass it to the guest?
 This needs to match behaviour for an application doing getdents64 in a 64-bit processing and passing that data off to a 32-bit process.
-
-** Allocating upper 64-bits of VA space means stack growing no longer works **
-Host application has stolen all the memory. It can no longer grow the host application's VA space.
 
 ## Robust list/futex family ##
 Zero access to the 32bit robust list without a syscall API.
