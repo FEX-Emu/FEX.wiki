@@ -150,19 +150,26 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
   - Only solution is ioctl translation layer at that point otherwise, if it is an application we care about.
 
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
-This is mostly just a hassle of of having to parse the 32bit memory structures for the msghdr and then then the cmsghdr.
-This is just easy to break.
+This is easy to break.
+It is also prone to breaking.
+If the user application is shipping auxiliary channel data over with exact sized packets. They can be expecting to read exactly that amount of data.
+FEX must munge the data because of pointer size differences. Because of this we need to provide buffers to the kernel interface that is significantly larger than what the application provides.
+This can end up reading more data then the application expects. It can be expecting exact sized packets which we break.
+This potential footgun on the application facing side turns in to an even larger footgun on the FEX side.
 
 ## Getdents family ##
 Behaviour changes between 32bit and 64bit and can't be directly emulated.
+Recreate whatever hashing algorithm that the kernel uses for the 32-bit side, pass it to the guest?
+This needs to match behaviour for an application doing getdents64 in a 64-bit processing and passing that data off to a 32-bit process.
 
 ## Robust list/futex family ##
 Zero access to the 32bit robust list without a syscall API.
 Mixture of host and guest robust futexes result in pain.
-Can't emulate due to the robustness of the feature
-
+Can't emulate due to the robustness of the feature.
+Giving an API for multiple robust list tracking wouldn't be all-encompassing since we still have a 32-bit robust list that needs to be handed to the kernel.
 
 ### Possible fixes ###
 - Parse this ourselves
+  - We don't know when the robust list is changed
 - Implement new compat syscalls for each
   - Ensure they are available on Aarch64
