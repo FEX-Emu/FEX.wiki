@@ -154,6 +154,11 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
 Host application has stolen all the memory. It can no longer grow the host application's VA space.
 * MAP_GROWSUP and MAP_GROWSDOWN
 
+**IOCTL number conflicts are non-trivial to resolve in userspace**
+* Just take a look at ioctl-number.rst, there are 123 instances of conflict in there
+* Trying to resolve conflicts back to the correct device? How?
+  * Even Qemu doesn't even try to figure this out.
+
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is easy to break.
 It is also prone to breaking.
