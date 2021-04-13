@@ -152,6 +152,7 @@ Current workaround is that every ioctl32 is modifying that task flag before and 
 **Allocating upper 64-bits of VA space means stack growing no longer works**
 
 Host application has stolen all the memory. It can no longer grow the host application's VA space.
+* MAP_GROWSUP and MAP_GROWSDOWN
 
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is easy to break.
