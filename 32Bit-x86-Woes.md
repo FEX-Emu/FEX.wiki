@@ -158,6 +158,8 @@ Host application has stolen all the memory. It can no longer grow the host appli
 * Just take a look at ioctl-number.rst, there are 123 instances of conflict in there
 * Trying to resolve conflicts back to the correct device? How?
   * Even Qemu doesn't even try to figure this out.
+  * Even Strace doesn't try to figure this out
+  * Turns out that resolving an ioctl command conflict is impossible from userspace
 
 ## sendmsg, recvmsg, sendmmsg, recvmmsg - (socketcall) 102, 370, 372, 345, 337/417 ###
 This is easy to break.
