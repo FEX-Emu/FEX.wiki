@@ -180,6 +180,11 @@ Mixture of host and guest robust futexes result in pain.
 Can't emulate due to the robustness of the feature.
 Giving an API for multiple robust list tracking wouldn't be all-encompassing since we still have a 32-bit robust list that needs to be handed to the kernel.
 
+## Get/Set sockopt ##
+Some options rely on the level and type of socket referred to by the passed in file descriptor.
+Currently SOL_SOCKET is fixed up inside of FEX but there are more options that check if they are coming from a compatibility syscall.
+FEX will have a hard time emulating this since it can't track what all FDs are. Especially ones passed with SCM_RIGHTS.
+
 ### Possible fixes ###
 - Parse this ourselves
   - We don't know when the robust list is changed
