@@ -1,1 +1,1 @@
-Moved to [https://wiki.fex-emu.org/index.php/Development:32Bit_Syscall_Woes](https://wiki.fex-emu.org/index.php/Development:32Bit_Syscall_Woes)
+Moved to [https://wiki.fex-emu.com/index.php/Development:32Bit_Syscall_Woes](https://wiki.fex-emu.org/index.php/Development:32Bit_Syscall_Woes)
