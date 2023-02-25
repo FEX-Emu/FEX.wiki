@@ -112,7 +112,7 @@ git clone --depth=1 https://github.com/linux-surface/aarch64-firmware
 cp -rav aarch64-firmware/firmware /lib/
 ```
 
-This will give us all the firmwares required for GPU, Wifi, BT.
+This will give us all the firmwares required for GPU, Wifi, BT(Maybe?).
 
 ### Installing Alsa UCM files
 ```bash
