@@ -149,7 +149,7 @@ ninja install
 - I might recommend doing this from an AArch64 native device with chroot
 ```bash
 cd
-git clone --depth=1 --branch=lenovo-x13s-v6.2 https://github.com/steev/linux.git
+git clone --depth=1 --branch=lenovo-x13s-linux-6.2.y https://github.com/steev/linux.git
 cd linux
 make laptop_defconfig
 make -j$(nproc) && \
