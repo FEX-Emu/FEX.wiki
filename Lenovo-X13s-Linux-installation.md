@@ -153,9 +153,9 @@ git clone --depth=1 --branch=lenovo-x13s-linux-6.2.y https://github.com/steev/li
 cd linux
 make laptop_defconfig
 make -j$(nproc) && \
-  make modules_install -j$(nproc) && \
-  make install -j$(nproc) && \
-  make dtbs_install -j$(nproc)
+  sudo make modules_install -j$(nproc) && \
+  sudo make install -j$(nproc) && \
+  sudo make dtbs_install -j$(nproc)
 ```
 
 ### Setup pd-mapper
@@ -180,7 +180,7 @@ We want to modify the boot grub and change some options.
 - We need to change boot UUID
   - If you don't remember the UUID, `sudo blkid /dev/<partition>`
 - We need to add device tree to the grub options
-  - `devicetree /boot/dtbs/6.2.0+/qcom/sc8280xp-lenovo-thinkpad-x13s.dtb`
+  - `devicetree /boot/dtbs/6.2.1+/qcom/sc8280xp-lenovo-thinkpad-x13s.dtb`
 ```bash
 cp -r /usr/lib/grub/arm64-efi /boot/grub/
 vim /etc/default/grub
@@ -239,7 +239,7 @@ rmdir boot/efi
 rmdir boot
 mkdir dtb
 cp <RootFS>/boot/grub/arm64-efi/monolithic/grubaa64.efi EFI/debian/grubaa64.efi
-cp <RootFS>/boot/dtbs/6.2.0+/qcom/sc8280xp-lenovo-thinkpad-x13s.dtb
+cp <RootFS>/boot/dtbs/6.2.1+/qcom/sc8280xp-lenovo-thinkpad-x13s.dtb
 
 ```
 
