@@ -130,7 +130,7 @@ git clone --depth=1 --branch=fd/a690 https://gitlab.freedesktop.org/robclark/mes
 cd mesa
 mkdir build
 cd build
-export GALLIUM_DRIVERS=freedreno,swrast
+export GALLIUM_DRIVERS=freedreno,swrast,zink
 export VULKAN_DRIVERS=freedreno,swrast
 /root/meson/meson.py -Dprefix=/usr -Dlibdir=/usr/lib/aarch64-linux-gnu \
   -Dbuildtype=release \
