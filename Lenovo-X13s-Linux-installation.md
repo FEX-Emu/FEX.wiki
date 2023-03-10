@@ -279,3 +279,19 @@ Now we need to setup the boot config
 
 Now remove the USB drive and reboot with:
 - `reset`
+
+### 0-key rollover fail
+Some versions of the Lenovo X13s ship with a keyboard that can't handle key rollover correctly. This makes the keyboard drop a bunch of keypresses and makes gaming feel absolutely terrible on the internal keyboard. The WADS keys alone are enough to break the roll-over.
+
+#### How to test
+1. Open a text editor
+2. Hold `a` and notice `a` repeating
+3. Hold `left shift` without lifting `a` and notice `A` repeating
+4. Let go of `left shift` without lifting `a` and notice that `A` stops repeating even though `a` is still held.
+5. Non-bugged keyboard matrix will show `a` repeating still
+
+#### Alternative test
+1. Open `xev` in terminal
+2. Hold `a` and notice `a` repeat logs
+3. Hold `left shift` without lifting `a` and notice `A` repeating logs
+4. Let go of `left shift` and notice KeyRelease events for both `a` and `left shift` even though only shift was lifted.
