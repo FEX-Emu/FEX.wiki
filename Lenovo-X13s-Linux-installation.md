@@ -123,10 +123,12 @@ cp -rav ucm2 /usr/share/alsa/
 ```
 
 ### Building mesa
+a690 support is now in upstream mesa. Just isn't in a released Mesa version yet.
+
 ```bash
 cd
 git clone --depth=1 --branch 0.63 https://github.com/mesonbuild/meson.git
-git clone --depth=1 --branch=fd/a690 https://gitlab.freedesktop.org/robclark/mesa.git
+git clone --depth=1 https://gitlab.freedesktop.org/mesa/mesa.git
 cd mesa
 mkdir build
 cd build
